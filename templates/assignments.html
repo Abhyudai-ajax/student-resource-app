@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Assignments{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1 class="page-title">Assignments</h1>
+  <a href="/assignments/add" class="btn btn-primary">+ Add Assignment</a>
+</div>
+
+<div class="filter-bar">
+  <a href="/assignments" class="filter-btn {{ 'active' if not status_filter }}">All</a>
+  <a href="/assignments?status=Pending" class="filter-btn {{ 'active' if status_filter == 'Pending' }}">Pending</a>
+  <a href="/assignments?status=Done" class="filter-btn {{ 'active' if status_filter == 'Done' }}">Done</a>
+</div>
+
+{% if assignments %}
+<div class="card" style="padding:0;">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Subject</th>
+          <th>Due Date</th>
+          <th>Status</th>
+          <th>Notes</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in assignments %}
+        {% set overdue = a.status == 'Pending' and a.due_date < today %}
+        <tr style="{{ 'opacity:0.55;' if a.status == 'Done' }}">
+          <td style="font-weight:400; {{ 'text-decoration:line-through;' if a.status == 'Done' }}">{{ a.title }}</td>
+          <td style="color:var(--muted);">{{ a.subject }}</td>
+          <td style="{{ 'color:var(--danger);' if overdue else '' }}; font-size:0.85rem;">
+            {{ a.due_date.strftime('%d %b %Y') }}
+            {% if overdue %}<span class="badge badge-overdue" style="margin-left:4px;">Overdue</span>{% endif %}
+          </td>
+          <td>
+            {% if a.status == 'Done' %}
+              <span class="badge badge-done">Done</span>
+            {% elif overdue %}
+              <span class="badge badge-overdue">Overdue</span>
+            {% else %}
+              <span class="badge badge-pending">Pending</span>
+            {% endif %}
+          </td>
+          <td style="color:var(--muted); font-size:0.82rem; max-width:160px;">{{ a.notes[:50] + '…' if a.notes and a.notes|length > 50 else a.notes or '—' }}</td>
+          <td style="display:flex; gap:0.4rem; align-items:center;">
+            <a href="/assignments/toggle/{{ a.id }}" class="btn btn-outline btn-sm">
+              {{ '↩ Undo' if a.status == 'Done' else '✓ Done' }}
+            </a>
+            <a href="/assignments/delete/{{ a.id }}" class="btn btn-danger btn-sm" onclick="return confirm('Delete?')">✕</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="empty">
+  <div class="empty-icon">✅</div>
+  <p>No assignments here. <a href="/assignments/add" style="color:var(--accent);">Add one →</a></p>
+</div>
+{% endif %}
+
+{% endblock %}

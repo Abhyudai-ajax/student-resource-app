@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Timetable{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1 class="page-title">Timetable</h1>
+  <a href="/timetable/add" class="btn btn-primary">+ Add Slot</a>
+</div>
+
+{% if times %}
+<div class="card" style="padding:0; overflow:hidden;">
+  <div class="tt-grid">
+    <table class="tt-table">
+      <thead>
+        <tr>
+          <th style="min-width:80px;">Time</th>
+          {% for day in days %}
+          <th>{{ day }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for time in times %}
+        <tr>
+          <td style="padding:0.5rem 0.8rem; font-size:0.78rem; color:var(--muted); font-family:'DM Mono',monospace; background:var(--bg); border:1px solid var(--border);">{{ time }}</td>
+          {% for day in days %}
+            {% if grid[day][time] is defined %}
+              {% set slot = grid[day][time] %}
+              <td class="">
+                <div class="tt-cell tt-filled">
+                  <div class="tt-subject">{{ slot.subject }}</div>
+                  {% if slot.room or slot.teacher %}
+                  <div class="tt-meta">{{ slot.room }}{% if slot.room and slot.teacher %} · {% endif %}{{ slot.teacher }}</div>
+                  {% endif %}
+                  <a href="/timetable/delete/{{ slot.id }}" style="font-size:0.68rem; color:var(--muted); text-decoration:none;" onclick="return confirm('Remove slot?')">remove</a>
+                </div>
+              </td>
+            {% else %}
+              <td class="tt-empty"><div class="tt-cell"></div></td>
+            {% endif %}
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="empty">
+  <div class="empty-icon">🗓️</div>
+  <p>Your timetable is empty. <a href="/timetable/add" style="color:var(--accent);">Add your first class →</a></p>
+</div>
+{% endif %}
+
+{% endblock %}

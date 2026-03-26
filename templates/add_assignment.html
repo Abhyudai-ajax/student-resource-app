@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Add Assignment{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1 class="page-title">Add Assignment</h1>
+  <a href="/assignments" class="btn btn-outline">← Back</a>
+</div>
+
+<div class="card" style="max-width:520px;">
+  <form method="POST">
+    <div class="form-group">
+      <label class="form-label">Title</label>
+      <input type="text" name="title" class="form-control" placeholder="e.g. OS Lab Report" required/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Subject</label>
+      <input type="text" name="subject" class="form-control" placeholder="e.g. Operating Systems" required/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Due Date</label>
+      <input type="date" name="due_date" class="form-control" required/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes (optional)</label>
+      <textarea name="notes" class="form-control" placeholder="Any extra details…"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Add Assignment</button>
+  </form>
+</div>
+
+{% endblock %}

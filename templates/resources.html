@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Resources{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1 class="page-title">Study Resources</h1>
+  <a href="/resources/add" class="btn btn-primary">+ Add Resource</a>
+</div>
+
+<div class="filter-bar">
+  <a href="/resources" class="filter-btn {{ 'active' if not subject_filter }}">All</a>
+  {% for s in subjects %}
+  <a href="/resources?subject={{ s }}" class="filter-btn {{ 'active' if subject_filter == s }}">{{ s }}</a>
+  {% endfor %}
+</div>
+
+{% if resources %}
+<div class="card" style="padding:0;">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Subject</th>
+          <th>Type</th>
+          <th>Uploaded</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in resources %}
+        <tr>
+          <td style="font-weight:400;">
+            {% if r.filename %}
+              <a href="/uploads/{{ r.filename }}" target="_blank" style="color:var(--ink); text-decoration:none;">
+                {{ r.title }} <span style="color:var(--accent); font-size:0.78rem;">↗</span>
+              </a>
+            {% else %}
+              {{ r.title }}
+            {% endif %}
+          </td>
+          <td style="color:var(--muted);">{{ r.subject }}</td>
+          <td>{% if r.file_type %}<span class="badge badge-type">{{ r.file_type }}</span>{% else %}—{% endif %}</td>
+          <td style="color:var(--muted); font-size:0.82rem;">{{ r.uploaded_at.strftime('%d %b %Y') }}</td>
+          <td><a href="/resources/delete/{{ r.id }}" class="btn btn-danger btn-sm" onclick="return confirm('Delete this resource?')">Delete</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="empty">
+  <div class="empty-icon">📂</div>
+  <p>No resources yet. <a href="/resources/add" style="color:var(--accent);">Upload your first one →</a></p>
+</div>
+{% endif %}
+
+{% endblock %}

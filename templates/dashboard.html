@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1 class="page-title">Dashboard</h1>
+  <span style="font-size:0.82rem; color:var(--muted);">{{ today.strftime('%A, %d %B %Y') }}</span>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Resources</div>
+    <div class="stat-value">{{ resources_count }}</div>
+    <div class="stat-sub">files uploaded</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Pending</div>
+    <div class="stat-value">{{ pending_count }}</div>
+    <div class="stat-sub">assignments</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Overdue</div>
+    <div class="stat-value" style="color:var(--danger);">{{ overdue_count }}</div>
+    <div class="stat-sub">past due date</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Classes</div>
+    <div class="stat-value">{{ timetable_count }}</div>
+    <div class="stat-sub">timetable slots</div>
+  </div>
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;">
+
+  <div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+      <h2 style="font-size:0.82rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted);">Upcoming Deadlines</h2>
+      <a href="/assignments" style="font-size:0.78rem; color:var(--accent); text-decoration:none;">View all →</a>
+    </div>
+    {% if upcoming %}
+      {% for a in upcoming %}
+      <div class="card" style="padding:1rem 1.25rem; margin-bottom:0.6rem; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-size:0.92rem; font-weight:400;">{{ a.title }}</div>
+          <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">{{ a.subject }}</div>
+        </div>
+        <div style="text-align:right;">
+          {% set delta = (a.due_date - today).days %}
+          {% if delta == 0 %}
+            <span class="badge badge-overdue">Today!</span>
+          {% elif delta == 1 %}
+            <span class="badge badge-pending">Tomorrow</span>
+          {% else %}
+            <span class="badge badge-pending">{{ delta }} days</span>
+          {% endif %}
+          <div style="font-size:0.72rem; color:var(--muted); margin-top:3px;">{{ a.due_date.strftime('%d %b') }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="card" style="text-align:center; padding:2rem; color:var(--muted); font-size:0.88rem;">No upcoming assignments 🎉</div>
+    {% endif %}
+  </div>
+
+  <div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+      <h2 style="font-size:0.82rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted);">Recent Resources</h2>
+      <a href="/resources" style="font-size:0.78rem; color:var(--accent); text-decoration:none;">View all →</a>
+    </div>
+    {% if recent_resources %}
+      {% for r in recent_resources %}
+      <div class="card" style="padding:1rem 1.25rem; margin-bottom:0.6rem; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-size:0.92rem;">{{ r.title }}</div>
+          <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">{{ r.subject }}</div>
+        </div>
+        {% if r.file_type %}<span class="badge badge-type">{{ r.file_type }}</span>{% endif %}
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="card" style="text-align:center; padding:2rem; color:var(--muted); font-size:0.88rem;">No resources yet. <a href="/resources/add" style="color:var(--accent);">Add one →</a></div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

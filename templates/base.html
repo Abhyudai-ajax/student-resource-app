@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}SRMS{% endblock %} · Student Resource Manager</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #F4F3EF;
+      --surface: #FFFFFF;
+      --ink: #1A1A18;
+      --muted: #6B6A66;
+      --border: #E2E0D8;
+      --accent: #2A5C45;
+      --accent-light: #E6F0EC;
+      --danger: #C0392B;
+      --danger-light: #FDECEA;
+      --warn: #B7770D;
+      --warn-light: #FEF6E4;
+    }
+    body { font-family: 'DM Sans', sans-serif; font-weight: 300; background: var(--bg); color: var(--ink); min-height: 100vh; }
+
+    /* NAV */
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex; align-items: center; gap: 0; height: 56px;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .nav-brand { font-weight: 500; font-size: 0.95rem; color: var(--ink); text-decoration: none; margin-right: 2.5rem; letter-spacing: 0.01em; }
+    .nav-brand span { color: var(--accent); }
+    .nav-links { display: flex; gap: 0; list-style: none; height: 100%; }
+    .nav-links a {
+      display: flex; align-items: center; height: 100%;
+      padding: 0 1rem; font-size: 0.82rem; color: var(--muted);
+      text-decoration: none; letter-spacing: 0.04em; text-transform: uppercase;
+      border-bottom: 2px solid transparent; transition: all 0.15s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--ink); border-bottom-color: var(--accent); }
+
+    /* LAYOUT */
+    .page { max-width: 1000px; margin: 0 auto; padding: 2.5rem 2rem; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+    .page-title { font-size: 1.5rem; font-weight: 400; letter-spacing: -0.01em; }
+
+    /* CARDS */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1.5rem; }
+    .card + .card { margin-top: 1rem; }
+
+    /* STAT CARDS */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1.25rem 1.5rem; }
+    .stat-label { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
+    .stat-value { font-size: 2rem; font-weight: 400; line-height: 1; }
+    .stat-sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.3rem; }
+
+    /* BUTTONS */
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 0.55rem 1.2rem; font-size: 0.82rem; font-family: inherit; border-radius: 4px; border: none; cursor: pointer; text-decoration: none; transition: all 0.15s; letter-spacing: 0.03em; }
+    .btn-primary { background: var(--ink); color: white; }
+    .btn-primary:hover { background: var(--accent); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+    .btn-outline:hover { border-color: var(--ink); color: var(--ink); }
+    .btn-danger { background: transparent; border: 1px solid var(--border); color: var(--danger); }
+    .btn-danger:hover { background: var(--danger-light); border-color: var(--danger); }
+    .btn-sm { padding: 0.3rem 0.75rem; font-size: 0.78rem; }
+    .btn-success { background: var(--accent); color: white; }
+
+    /* BADGES */
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 100px; font-size: 0.72rem; letter-spacing: 0.05em; font-weight: 400; }
+    .badge-pending { background: var(--warn-light); color: var(--warn); }
+    .badge-done { background: var(--accent-light); color: var(--accent); }
+    .badge-overdue { background: var(--danger-light); color: var(--danger); }
+    .badge-type { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+
+    /* FORMS */
+    .form-group { margin-bottom: 1.25rem; }
+    .form-label { display: block; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem; }
+    .form-control { width: 100%; padding: 0.6rem 0.85rem; font-size: 0.92rem; font-family: inherit; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; color: var(--ink); transition: border-color 0.15s; outline: none; }
+    .form-control:focus { border-color: var(--accent); background: white; }
+    select.form-control { cursor: pointer; }
+    textarea.form-control { resize: vertical; min-height: 80px; }
+
+    /* TABLES */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 400; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); text-align: left; }
+    td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--bg); }
+
+    /* FLASH */
+    .flash { padding: 0.75rem 1.25rem; border-radius: 4px; margin-bottom: 1.5rem; font-size: 0.88rem; }
+    .flash-success { background: var(--accent-light); color: var(--accent); }
+    .flash-error { background: var(--danger-light); color: var(--danger); }
+
+    /* FILTER BAR */
+    .filter-bar { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .filter-btn { padding: 0.35rem 1rem; border: 1px solid var(--border); border-radius: 100px; font-size: 0.8rem; color: var(--muted); text-decoration: none; background: white; transition: all 0.15s; }
+    .filter-btn:hover, .filter-btn.active { background: var(--ink); color: white; border-color: var(--ink); }
+
+    /* EMPTY STATE */
+    .empty { text-align: center; padding: 4rem 2rem; color: var(--muted); }
+    .empty-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+    .empty p { font-size: 0.92rem; }
+
+    /* TIMETABLE GRID */
+    .tt-grid { overflow-x: auto; }
+    .tt-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    .tt-table th { background: var(--bg); padding: 0.6rem 0.8rem; border: 1px solid var(--border); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 400; }
+    .tt-table td { border: 1px solid var(--border); padding: 0; vertical-align: top; min-width: 110px; height: 64px; }
+    .tt-cell { padding: 0.5rem 0.6rem; height: 100%; }
+    .tt-subject { font-weight: 500; font-size: 0.82rem; color: var(--ink); }
+    .tt-meta { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .tt-empty { background: var(--bg); }
+    .tt-filled { background: var(--accent-light); }
+
+    @media (max-width: 640px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      nav { padding: 0 1rem; }
+      .page { padding: 1.5rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+<nav>
+  <a href="/" class="nav-brand">SR<span>MS</span></a>
+  <ul class="nav-links">
+    <li><a href="/" class="{{ 'active' if request.endpoint == 'dashboard' }}">Dashboard</a></li>
+    <li><a href="/resources" class="{{ 'active' if 'resource' in request.endpoint }}">Resources</a></li>
+    <li><a href="/assignments" class="{{ 'active' if 'assignment' in request.endpoint }}">Assignments</a></li>
+    <li><a href="/timetable" class="{{ 'active' if 'slot' in request.endpoint or request.endpoint == 'timetable' }}">Timetable</a></li>
+  </ul>
+</nav>
+
+<div class="page">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</div>
+</body>
+</html>
